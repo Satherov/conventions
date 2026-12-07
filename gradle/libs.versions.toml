@@ -6,6 +6,8 @@ lombok = "1.18.42"
 jetbrains-annotations = "26.0.2"
 junit = "5.14.4"
 assertj = "3.27.7"
+# The slf4j version ArchUnit asks for; the plugin only prefers it in consumers.
+slf4j = "2.0.17"
 
 [libraries]
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
