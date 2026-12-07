@@ -2,6 +2,7 @@ package dev.satherov.conventions.gradle;
 
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.Dependency;
+import org.gradle.api.artifacts.ExternalDependency;
 import org.gradle.api.tasks.SourceSetContainer;
 import org.gradle.api.tasks.compile.JavaCompile;
 import org.gradle.process.CommandLineArgumentProvider;
@@ -26,6 +27,31 @@ class ConventionsPluginTest {
         assertThat(ConventionsPluginTest.namesIn(project, "annotationProcessor")).contains("conventions-javac");
         assertThat(ConventionsPluginTest.namesIn(project, "testAnnotationProcessor")).contains("conventions-javac");
         assertThat(ConventionsPluginTest.namesIn(project, "testImplementation")).contains("conventions-archunit");
+    }
+
+    @Test
+    void addsTheAnnotationsThePackageRuleAsksFor() {
+        Project project = ConventionsPluginTest.project();
+
+        for (String configuration : List.of("compileOnly", "testCompileOnly")) {
+            assertThat(ConventionsPluginTest.dependencyIn(project, configuration, "jspecify").getVersionConstraint().getPreferredVersion()).isNotEmpty();
+            assertThat(ConventionsPluginTest.dependencyIn(project, configuration, "jspecify").getVersionConstraint().getRequiredVersion()).isEmpty();
+            assertThat(ConventionsPluginTest.dependencyIn(project, configuration, "error_prone_annotations").getVersionConstraint().getPreferredVersion()).isNotEmpty();
+            assertThat(ConventionsPluginTest.dependencyIn(project, configuration, "error_prone_annotations").getVersionConstraint().getRequiredVersion()).isEmpty();
+        }
+    }
+
+    @Test
+    void leavesTheSlf4jVersionToTheProject() {
+        Project project = ConventionsPluginTest.project();
+
+        assertThat(ConventionsPluginTest.dependencyIn(project, "testImplementation", "conventions-archunit").getExcludeRules())
+                .anySatisfy(rule -> {
+                    assertThat(rule.getGroup()).isEqualTo("org.slf4j");
+                    assertThat(rule.getModule()).isEqualTo("slf4j-api");
+                });
+        assertThat(ConventionsPluginTest.dependencyIn(project, "testRuntimeOnly", "slf4j-api").getVersionConstraint().getPreferredVersion()).isNotEmpty();
+        assertThat(ConventionsPluginTest.dependencyIn(project, "testRuntimeOnly", "slf4j-api").getVersionConstraint().getRequiredVersion()).isEmpty();
     }
 
     @Test
@@ -81,6 +107,20 @@ class ConventionsPluginTest {
                 .stream()
                 .map(Dependency::getName)
                 .toList();
+    }
+
+    ///
+    /// Gets the dependency with the given artifact name in the given configuration.
+    ///
+    private static ExternalDependency dependencyIn(Project project, String configuration, String name) {
+        return project.getConfigurations()
+                .getByName(configuration)
+                .getDependencies()
+                .withType(ExternalDependency.class)
+                .stream()
+                .filter(dependency -> dependency.getName().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("No " + name + " in " + configuration));
     }
 
     ///
