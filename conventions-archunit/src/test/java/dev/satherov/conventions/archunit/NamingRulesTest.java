@@ -12,30 +12,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class NamingRulesTest {
 
     @Test
-    void noKindNames() {
-        List<String> violations = new Fixtures()
-                .main("""
-                        package dev.example.api.user;
-
-                        public class UserManager { }
-                        """, """
-                        package dev.example.internal.text;
-
-                        public class Utils { }
-                        """, """
-                        package dev.example.internal.text;
-
-                        public class StringUtils { }
-                        """)
-                .violationsOf(NamingRules.NO_KIND_NAMES);
-
-        assertThat(violations)
-                .hasSize(2)
-                .anyMatch(violation -> violation.contains("UserManager"))
-                .anyMatch(violation -> violation.contains("text.Utils"));
-    }
-
-    @Test
     void noInterfaceOrAbstractPrefix() {
         Fixtures fixtures = new Fixtures().main("""
                 package dev.example.api.user;

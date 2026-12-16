@@ -14,7 +14,7 @@ The code conventions of Satherov's Java projects, as checks that fail the build.
 
 ```kotlin
 plugins {
-    id("dev.satherov.conventions") version "1.0.1"
+    id("dev.satherov.conventions") version "1.2.0"
 }
 
 conventions {
