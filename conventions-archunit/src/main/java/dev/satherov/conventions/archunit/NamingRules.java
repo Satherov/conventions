@@ -9,35 +9,11 @@ import com.tngtech.archunit.lang.syntax.ArchRuleDefinition;
 ///
 /// The rules about the names of types.
 ///
-/// The rules on kind, prefix, and version names leave out a class marked `@Generated`, whose name a generator takes
+/// The rules on prefix and version names leave out a class marked `@Generated`, whose name a generator takes
 /// from its input. The mark has to stay in the class file: `javax.annotation.processing.Generated` does not.
 ///
 @UtilityClass
 public class NamingRules {
-
-    ///
-    /// No type is a `Manager`, `Service`, or `Helper`, and no utility class is a bare `Utils`, `Util`, `Helpers`,
-    /// or a `Constants` holder: a type is named for the whole of what it is.
-    ///
-    @ArchTest
-    public static final ArchRule NO_KIND_NAMES = ArchRuleDefinition.noClasses()
-            .that(Code.MAIN)
-            .and(Code.WRITTEN)
-            .should()
-            .haveSimpleNameEndingWith("Manager")
-            .orShould()
-            .haveSimpleNameEndingWith("Service")
-            .orShould()
-            .haveSimpleNameEndingWith("Helper")
-            .orShould()
-            .haveSimpleNameEndingWith("Constants")
-            .orShould()
-            .haveSimpleName("Utils")
-            .orShould()
-            .haveSimpleName("Util")
-            .orShould()
-            .haveSimpleName("Helpers")
-            .allowEmptyShould(true);
 
     ///
     /// No interface takes an `I` prefix.
